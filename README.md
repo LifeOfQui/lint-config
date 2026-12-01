@@ -4,7 +4,7 @@ Gemeinsames Lint- und Format-Setup für Vue-/Nuxt-Projekte: **Oxlint** für JS/T
 
 Das Paket bringt Regeln **und** Tool-Versionen mit: `eslint`, `oxlint` und `oxfmt` sind exakt gepinnte Dependencies. Ein Update dieses Pakets aktualisiert also Regeln und Tools in einem Schritt.
 
-> Node `>= 22.18` · npm (die Binaries werden nach `node_modules/.bin` gehoistet)
+> Node `>= 22.18` · npm
 
 ## Setup in einem Projekt
 
@@ -18,7 +18,7 @@ npm uninstall eslint oxlint oxfmt eslint-plugin-oxlint eslint-plugin-vue @vue/es
 npm i -D @lifeofqui/lint-config
 ```
 
-Die Reihenfolge ist wichtig: Liegt beim Install noch eine andere Version von `oxfmt`, `oxlint` oder `eslint` im Projekt, legt npm die mitgelieferte Version verschachtelt unter `node_modules/@lifeofqui/lint-config/node_modules/` ab und das Binary fehlt in `node_modules/.bin`. Prüfen mit `ls node_modules/.bin | grep -E '^(eslint|oxlint|oxfmt)$'`. Falls doch passiert: `npm uninstall @lifeofqui/lint-config` und neu installieren. `npm dedupe` hilft hier nicht.
+Die Scripts rufen die Tools über die Wrapper `lq-eslint`, `lq-oxlint` und `lq-oxfmt` dieses Pakets auf, nicht direkt. npm legt `eslint`, `oxlint` und `oxfmt` nicht immer nach `node_modules/.bin`, sondern manchmal verschachtelt unter `node_modules/@lifeofqui/lint-config/node_modules/` (z. B. mit `vitest` 5 im Projekt). Die Wrapper finden die Tools in beiden Fällen.
 
 Ist `@nuxt/eslint` auch in `modules` der `nuxt.config.ts` eingetragen, den Eintrag dort ebenfalls entfernen.
 
@@ -63,14 +63,14 @@ Optionen von `defineLintConfig`:
 
 ```json
 {
-  "fmt": "oxfmt",
-  "fmt:check": "oxfmt --check",
+  "fmt": "lq-oxfmt",
+  "fmt:check": "lq-oxfmt --check",
   "lint": "run-s --continue-on-error fmt lint:oxlint lint:eslint",
   "lint:check": "run-s --continue-on-error fmt:check lint:check:oxlint lint:check:eslint",
-  "lint:check:eslint": "eslint . --cache --max-warnings 0",
-  "lint:check:oxlint": "oxlint . --deny-warnings",
-  "lint:eslint": "eslint . --fix --cache --max-warnings 0",
-  "lint:oxlint": "oxlint . --fix --fix-suggestions --deny-warnings"
+  "lint:check:eslint": "lq-eslint . --cache --max-warnings 0",
+  "lint:check:oxlint": "lq-oxlint . --deny-warnings",
+  "lint:eslint": "lq-eslint . --fix --cache --max-warnings 0",
+  "lint:oxlint": "lq-oxlint . --fix --fix-suggestions --deny-warnings"
 }
 ```
 
@@ -84,7 +84,7 @@ Optionen von `defineLintConfig`:
 
 Tool-Updates kommen per Dependabot (`.github/dependabot.yml`): wöchentlich ein gesammelter PR für alle Minor- und Patch-Updates, Majors als eigene PRs. Regeländerungen werden direkt hier gemacht. Tool-Versionen immer exakt pinnen.
 
-1. Die CI prüft jeden PR mit `npm test` (`test/smoke.sh`). Das Skript packt das Paket, installiert es in eine Kopie von `test/fixture` und prüft, dass `eslint`, `oxlint` und `oxfmt` in `node_modules/.bin` liegen. Dann laufen alle drei Tools über das Fixture, und Oxlint und ESLint müssen bekannte Verstöße melden.
+1. Die CI prüft jeden PR mit `npm test` (`test/smoke.sh`). Das Skript packt das Paket, installiert es in eine Kopie von `test/fixture` und prüft, dass `lq-eslint`, `lq-oxlint` und `lq-oxfmt` in `node_modules/.bin` liegen. Dann laufen alle drei Tools über das Fixture, und Oxlint und ESLint müssen bekannte Verstöße melden.
 2. Lokal gegen echten Code testen: auf `main` (der Version, von der aus aktualisiert wird) `test/sync-projects.sh` ausführen. Das Skript kopiert aus jedem Nachbarprojekt, das dieses Paket nutzt (`../*`, `../*/*`), die größte Datei je Ordner (`app/pages`, `app/components`, `server`, `tests`, …) nach `test/fixture/**/_local/`. Dort werden die Dateien mit der aktuellen Version formatiert und gefixt. Was danach noch fehlschlägt, fliegt raus. Die Kopien sind gitignored, weil die Projekte privat sind. Dann auf den Update-Branch wechseln und `npm test` ausführen: Jeder Fehler kommt jetzt vom Update.
 3. Bei größeren Änderungen zusätzlich in einem echten Projekt testen: `npm pack`, dort `npm i -D ../lint-config/lifeofqui-lint-config-<version>.tgz`, dann `npm run lint:check` und `npm run build`.
 4. Nach dem Merge lokal auf `main`: `npm version patch|minor|major` und `git push --follow-tags`. Der Tag startet `.github/workflows/publish.yml`. Der Workflow lässt `npm test` laufen und legt die Version dann per npm Trusted Publishing als Staged Publish ab.
@@ -102,7 +102,7 @@ Semver: neue oder verschärfte Regeln und Tool-Updates mit Formatierungsänderun
 Bestehende Treffer in einem Projekt lassen sich bei der Umstellung per Bulk Suppression einfrieren, neuer Code muss die Regeln dann einhalten:
 
 ```bash
-npx eslint . --suppress-rule vuejs-accessibility/label-has-for --suppress-rule vuejs-accessibility/form-control-has-label
+npx lq-eslint . --suppress-rule vuejs-accessibility/label-has-for --suppress-rule vuejs-accessibility/form-control-has-label
 ```
 
 ## Stolperfalle: Inline-Handler mit mehreren Anweisungen

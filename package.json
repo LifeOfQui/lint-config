@@ -8,7 +8,13 @@
     "type": "git",
     "url": "git+https://github.com/LifeOfQui/lint-config.git"
   },
+  "bin": {
+    "lq-eslint": "bin/eslint.js",
+    "lq-oxlint": "bin/oxlint.js",
+    "lq-oxfmt": "bin/oxfmt.js"
+  },
   "files": [
+    "bin",
     "eslint.d.ts",
     "eslint.js",
     "oxfmt.d.ts",
