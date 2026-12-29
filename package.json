@@ -44,11 +44,11 @@
     "@vue/eslint-config-typescript": "14.9.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
-    "eslint-plugin-oxlint": "1.98.0",
-    "eslint-plugin-vue": "10.13.0",
+    "eslint-plugin-oxlint": "1.99.0",
+    "eslint-plugin-vue": "10.14.0",
     "eslint-plugin-vuejs-accessibility": "2.6.3",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0"
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0"
   },
   "engines": {
     "node": ">=22.18"
